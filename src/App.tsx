@@ -1,8 +1,8 @@
-
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Simulation from "./pages/Simulation";
+import Results from "./pages/Results";
 import "./App.css";
 
 type Page = "simulation" | "results";
@@ -12,22 +12,16 @@ function App() {
 
   return (
     <div className="app-layout">
-      <Sidebar
-        activePage={activePage}
-        onNavigate={setActivePage}
-      />
+      <Sidebar activePage={activePage} onNavigate={setActivePage}/>
 
       <main className="main-content">
-        <Header activePage={activePage} />
+        <Header activePage={activePage}/>
 
         <div className="page-content">
           {activePage === "simulation" ? (
             <Simulation />
           ) : (
-            <div>
-              <h1>Simulation Results</h1>
-              <p>Results and statistics will appear here.</p>
-            </div>
+            <Results />
           )}
         </div>
       </main>
