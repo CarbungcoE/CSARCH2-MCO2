@@ -1,4 +1,4 @@
-import { Settings2, Database, Play, RotateCcw, Shuffle, ListOrdered, } from "lucide-react";
+import { Settings2, Database, Play, RotateCcw, ListOrdered, } from "lucide-react";
 
 function Simulation() {
   return (
@@ -12,9 +12,10 @@ function Simulation() {
 
       <div className="configuration-grid">
         <section className="panel">
-
           <div className="panel-heading">
-            <div className="panel-icon"><Settings2 size={20} /></div>
+            <div className="panel-icon">
+              <Settings2 size={20} />
+            </div>
             <div>
               <h2>Cache Configuration</h2>
               <p>Set the parameters for your cache.</p>
@@ -72,7 +73,9 @@ function Simulation() {
 
         <section className="panel">
           <div className="panel-heading">
-            <div className="panel-icon"><ListOrdered size={20} /></div>
+            <div className="panel-icon">
+              <ListOrdered size={20} />
+            </div>
             <div>
               <h2>Test Case</h2>
               <p>Choose an access pattern to test.</p>
@@ -81,7 +84,12 @@ function Simulation() {
 
           <div className="test-case-list">
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="sequential" defaultChecked />
+              <input
+                type="radio"
+                name="test-case"
+                value="sequential"
+                defaultChecked
+              />
               <div>
                 <strong>Sequential Access</strong>
                 <p>Access up to 2n blocks, then repeat the sequence twice.</p>
@@ -89,7 +97,7 @@ function Simulation() {
             </label>
 
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="mid-repeat" />
+              <input type="radio" name="test-case" value="mid-repeat"/>
               <div>
                 <strong>Mid-Repeat Access</strong>
                 <p>Access the first n blocks, expand to 2n, then repeat and reverse.</p>
@@ -97,7 +105,7 @@ function Simulation() {
             </label>
 
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="random" />
+              <input type="radio" name="test-case" value="random"/>
               <div>
                 <strong>Random Access</strong>
                 <p>Generate 64 accesses within the 0–1023 memory block range.</p>
@@ -106,6 +114,31 @@ function Simulation() {
           </div>
         </section>
       </div>
+
+      <section className="panel custom-access-panel">
+        <div className="panel-heading">
+          <div className="panel-icon">
+            <Database size={20} />
+          </div>
+          <div>
+            <h2>Custom Memory Block Accesses</h2>
+            <p>Define your own memory access sequence.</p>
+          </div>
+        </div>
+
+        <div className="custom-access">
+          <label htmlFor="custom-access-input">
+            <strong>Memory Block Addresses</strong>
+            <span>
+              Enter the block addresses you want to access, separated by commas.
+            </span>
+          </label>
+
+          <textarea id="custom-access-input" placeholder="e.g. 0, 1, 2, 3, 5, 8, 13, 21" rows={3}/>
+
+          <p className="input-hint">Valid block addresses: 0–1023</p>
+        </div>
+      </section>
 
       <section className="panel simulation-controls">
         <div>
