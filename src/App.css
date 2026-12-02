@@ -592,9 +592,20 @@
 
 .empty-log {
   text-align: center;
-  color: #94a3b8 !important;
+  color: #000000 !important;
   padding: 35px 10px !important;
 }
+
+.timing-configuration {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.timing-configuration .panel-heading {
+  margin-bottom: 16px;
+}
+
 
 /* Responsive */
 

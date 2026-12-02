@@ -1,4 +1,4 @@
-import { Settings2, Database, Play, RotateCcw, Shuffle, ListOrdered, } from "lucide-react";
+import { Settings2, Database, Play, RotateCcw, ListOrdered, Clock, } from "lucide-react";
 import { useState } from "react";
 
 type ReplacementPolicy = "LRU" | "MRU";
@@ -18,52 +18,55 @@ interface SimulationProps {
 }
 
 function Simulation({ onSubmit }: SimulationProps) {
-  // All the config variables which can be changed
+  // Configuration variables
   const [blockSize, setBlockSize] = useState<number>(2);
   const [numBlocks, setNumBlocks] = useState<number>(4);
-  const [replacementPolicy, setReplacementPolicy] = useState<ReplacementPolicy>("LRU");
+  const [replacementPolicy, setReplacementPolicy] =
+    useState<ReplacementPolicy>("LRU");
   const [readPolicy, setReadPolicy] = useState<ReadPolicy>("");
   const [testCase, setTestCase] = useState<TestCase>("sequential");
-  
-  // Event handlers for config variables
-  function handleblockSizeChange (e: React.ChangeEvent<HTMLSelectElement>) {
+
+  // Memory timing inputs 
+  const [cacheAccessTime, setCacheAccessTime] = useState<string>("");
+  const [memoryAccessTime, setMemoryAccessTime] = useState<string>("");
+
+  function handleBlockSizeChange(e: React.ChangeEvent<HTMLSelectElement>) {
     setBlockSize(Number(e.target.value));
   }
-  function handleNumBlocksChange (e: React.ChangeEvent<HTMLSelectElement>) {
+
+  function handleNumBlocksChange(e: React.ChangeEvent<HTMLSelectElement>) {
     setNumBlocks(Number(e.target.value));
   }
-  function handleReplacementPolicyChange (e: React.ChangeEvent<HTMLSelectElement>) {
+
+  function handleReplacementPolicyChange(
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) {
     setReplacementPolicy(e.target.value as ReplacementPolicy);
   }
-  function handleReadPolicyChange (e: React.ChangeEvent<HTMLSelectElement>) {
+
+  function handleReadPolicyChange(e: React.ChangeEvent<HTMLSelectElement>) {
     setReadPolicy(e.target.value as ReadPolicy);
   }
-  function handleTestCaseChange (e: React.ChangeEvent<HTMLInputElement>) {
+
+  function handleTestCaseChange(e: React.ChangeEvent<HTMLInputElement>) {
     setTestCase(e.target.value as TestCase);
   }
 
-  // Reset '-')b
   function handleReset() {
     setBlockSize(2);
     setNumBlocks(4);
     setReplacementPolicy("LRU");
     setReadPolicy("");
     setTestCase("sequential");
+    setCacheAccessTime("");
+    setMemoryAccessTime("");
   }
 
-  // Function used by the buttons to pass the variables upwards (to App.tsx)
   function handleRunSimulation() {
-    const config = {
-      blockSize,
-      numBlocks,
-      replacementPolicy,
-      readPolicy,
-      testCase
-    };
-  
+    const config = { blockSize, numBlocks, replacementPolicy, readPolicy,  testCase, };
     onSubmit(config);
   }
-  
+
   return (
     <div className="simulation-page">
       <div className="page-heading">
@@ -75,9 +78,10 @@ function Simulation({ onSubmit }: SimulationProps) {
 
       <div className="configuration-grid">
         <section className="panel">
-
           <div className="panel-heading">
-            <div className="panel-icon"><Settings2 size={20} /></div>
+            <div className="panel-icon">
+              <Settings2 size={20} />
+            </div>
             <div>
               <h2>Cache Configuration</h2>
               <p>Set the parameters for your cache.</p>
@@ -87,11 +91,7 @@ function Simulation({ onSubmit }: SimulationProps) {
           <div className="form-grid">
             <label>
               <span>Block Size (words)</span>
-              <select 
-                name="blockSize"
-                value={blockSize}
-                onChange={ handleblockSizeChange }
-              >
+              <select name="blockSize" value={blockSize} onChange={handleBlockSizeChange}>
                 <option value="2">2 words</option>
                 <option value="4">4 words</option>
                 <option value="8">8 words</option>
@@ -103,11 +103,7 @@ function Simulation({ onSubmit }: SimulationProps) {
 
             <label>
               <span>Number of Cache Blocks</span>
-              <select
-                name="numBlocks"
-                value={numBlocks}
-                onChange={ handleNumBlocksChange }
-              >
+              <select name="numBlocks" value={numBlocks} onChange={handleNumBlocksChange}>
                 <option value="4">4 blocks</option>
                 <option value="8">8 blocks</option>
                 <option value="16">16 blocks</option>
@@ -118,11 +114,7 @@ function Simulation({ onSubmit }: SimulationProps) {
 
             <label>
               <span>Replacement Policy</span>
-              <select
-                name="replacementPolicy"
-                value={replacementPolicy}
-                onChange={ handleReplacementPolicyChange }
-              >
+              <select name="replacementPolicy" value={replacementPolicy} onChange={handleReplacementPolicyChange}>
                 <option value="LRU">LRU</option>
                 <option value="MRU">MRU</option>
               </select>
@@ -130,28 +122,58 @@ function Simulation({ onSubmit }: SimulationProps) {
 
             <label>
               <span>Read Policy</span>
-              <select 
-                name="readPolicy"
-                value={readPolicy}
-                onChange={ handleReadPolicyChange }
-              >
-                <option value="" disabled>Select read policy</option>
+              <select name="readPolicy" value={readPolicy} onChange={handleReadPolicyChange}>
+                <option value="" disabled>
+                  Select read policy
+                </option>
                 <option value="non-load-through">Non-load-through</option>
                 <option value="load-through">Load-through</option>
               </select>
             </label>
           </div>
 
+          <div className="timing-configuration">
+            <div className="panel-heading">
+              <div className="panel-icon">
+                <Clock size={20} />
+              </div>
+              <div>
+                <h2>Memory Timing Parameters</h2>
+                <p>Set the access time for cache and main memory.</p>
+              </div>
+            </div>
+
+            <div className="form-grid">
+              <label>
+                <span>Cache Access Time (ns)</span>
+                <input type="number" name="cacheAccessTime" min="0" step="any" placeholder="Enter cache access time" value={cacheAccessTime}
+                  onChange={(e) => setCacheAccessTime(e.target.value)}
+                />
+              </label>
+
+              <label>
+                <span>Main Memory Access Time (ns)</span>
+                <input type="number" name="memoryAccessTime" min="0" step="any" placeholder="Enter memory access time" value={memoryAccessTime}
+                  onChange={(e) => setMemoryAccessTime(e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+
           <div className="memory-info">
             <Database size={17} />
-            <span>Main Memory: <strong>1024 blocks</strong></span>
+            <span>
+              Main Memory: <strong>1024 blocks</strong>
+            </span>
             <span className="fixed-label">Fixed</span>
           </div>
         </section>
 
         <section className="panel">
           <div className="panel-heading">
-            <div className="panel-icon"><ListOrdered size={20} /></div>
+            <div className="panel-icon">
+              <ListOrdered size={20} />
+            </div>
             <div>
               <h2>Test Case</h2>
               <p>Choose an access pattern to test.</p>
@@ -160,26 +182,33 @@ function Simulation({ onSubmit }: SimulationProps) {
 
           <div className="test-case-list">
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="sequential" checked={testCase === "sequential"} onChange={handleTestCaseChange} />
+              <input type="radio" name="test-case" value="sequential"  checked={testCase === "sequential"} onChange={handleTestCaseChange}/>
               <div>
                 <strong>Sequential Access</strong>
-                <p>Access up to 2n blocks, then repeat the sequence twice.</p>
+                <p>
+                  Access up to 2n blocks, then repeat the sequence twice.
+                </p>
               </div>
             </label>
 
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="mid-repeat" checked={testCase === "mid-repeat"} onChange={handleTestCaseChange} />
+              <input type="radio" name="test-case" value="mid-repeat" checked={testCase === "mid-repeat"} onChange={handleTestCaseChange}/>
               <div>
                 <strong>Mid-Repeat Access</strong>
-                <p>Access the first n blocks, expand to 2n, then repeat and reverse.</p>
+                <p>
+                  Access the first n blocks, expand to 2n, then repeat and
+                  reverse.
+                </p>
               </div>
             </label>
 
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="random" checked={testCase === "random"} onChange={handleTestCaseChange} />
+              <input type="radio" name="test-case" value="random" checked={testCase === "random"} onChange={handleTestCaseChange}/>
               <div>
                 <strong>Random Access</strong>
-                <p>Generate 64 accesses within the 0–1023 memory block range.</p>
+                <p>
+                  Generate 64 accesses within the 0–1023 memory block range.
+                </p>
               </div>
             </label>
           </div>
