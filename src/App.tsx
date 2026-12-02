@@ -2,6 +2,7 @@ import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Simulation from "./pages/Simulation";
+import { runSimulation } from "./logic/runSimulation";
 import Results from "./pages/Results";
 import "./App.css";
 
@@ -19,7 +20,7 @@ function App() {
 
         <div className="page-content">
           {activePage === "simulation" ? (
-            <Simulation />
+            <Simulation onSubmit={runSimulation}/>
           ) : (
             <Results />
           )}
