@@ -1,6 +1,69 @@
 import { Settings2, Database, Play, RotateCcw, Shuffle, ListOrdered, } from "lucide-react";
+import { useState } from "react";
 
-function Simulation() {
+type ReplacementPolicy = "LRU" | "MRU";
+type ReadPolicy = "" | "non-load-through" | "load-through";
+type TestCase = "sequential" | "mid-repeat" | "random";
+
+interface SimulationConfig {
+  blockSize: number;
+  numBlocks: number;
+  replacementPolicy: ReplacementPolicy;
+  readPolicy: ReadPolicy;
+  testCase: TestCase;
+}
+
+interface SimulationProps {
+  onSubmit: (config: SimulationConfig) => void;
+}
+
+function Simulation({ onSubmit }: SimulationProps) {
+  // All the config variables which can be changed
+  const [blockSize, setBlockSize] = useState<number>(2);
+  const [numBlocks, setNumBlocks] = useState<number>(4);
+  const [replacementPolicy, setReplacementPolicy] = useState<ReplacementPolicy>("LRU");
+  const [readPolicy, setReadPolicy] = useState<ReadPolicy>("");
+  const [testCase, setTestCase] = useState<TestCase>("sequential");
+  
+  // Event handlers for config variables
+  function handleblockSizeChange (e: React.ChangeEvent<HTMLSelectElement>) {
+    setBlockSize(Number(e.target.value));
+  }
+  function handleNumBlocksChange (e: React.ChangeEvent<HTMLSelectElement>) {
+    setNumBlocks(Number(e.target.value));
+  }
+  function handleReplacementPolicyChange (e: React.ChangeEvent<HTMLSelectElement>) {
+    setReplacementPolicy(e.target.value as ReplacementPolicy);
+  }
+  function handleReadPolicyChange (e: React.ChangeEvent<HTMLSelectElement>) {
+    setReadPolicy(e.target.value as ReadPolicy);
+  }
+  function handleTestCaseChange (e: React.ChangeEvent<HTMLInputElement>) {
+    setTestCase(e.target.value as TestCase);
+  }
+
+  // Reset '-')b
+  function handleReset() {
+    setBlockSize(2);
+    setNumBlocks(4);
+    setReplacementPolicy("LRU");
+    setReadPolicy("");
+    setTestCase("sequential");
+  }
+
+  // Function used by the buttons to pass the variables upwards (to App.tsx)
+  function handleRunSimulation() {
+    const config = {
+      blockSize,
+      numBlocks,
+      replacementPolicy,
+      readPolicy,
+      testCase
+    };
+  
+    onSubmit(config);
+  }
+  
   return (
     <div className="simulation-page">
       <div className="page-heading">
@@ -24,7 +87,11 @@ function Simulation() {
           <div className="form-grid">
             <label>
               <span>Block Size (words)</span>
-              <select defaultValue="2">
+              <select 
+                name="blockSize"
+                value={blockSize}
+                onChange={ handleblockSizeChange }
+              >
                 <option value="2">2 words</option>
                 <option value="4">4 words</option>
                 <option value="8">8 words</option>
@@ -36,7 +103,11 @@ function Simulation() {
 
             <label>
               <span>Number of Cache Blocks</span>
-              <select defaultValue="4">
+              <select
+                name="numBlocks"
+                value={numBlocks}
+                onChange={ handleNumBlocksChange }
+              >
                 <option value="4">4 blocks</option>
                 <option value="8">8 blocks</option>
                 <option value="16">16 blocks</option>
@@ -47,7 +118,11 @@ function Simulation() {
 
             <label>
               <span>Replacement Policy</span>
-              <select defaultValue="LRU">
+              <select
+                name="replacementPolicy"
+                value={replacementPolicy}
+                onChange={ handleReplacementPolicyChange }
+              >
                 <option value="LRU">LRU</option>
                 <option value="MRU">MRU</option>
               </select>
@@ -55,7 +130,11 @@ function Simulation() {
 
             <label>
               <span>Read Policy</span>
-              <select defaultValue="">
+              <select 
+                name="readPolicy"
+                value={readPolicy}
+                onChange={ handleReadPolicyChange }
+              >
                 <option value="" disabled>Select read policy</option>
                 <option value="non-load-through">Non-load-through</option>
                 <option value="load-through">Load-through</option>
@@ -81,7 +160,7 @@ function Simulation() {
 
           <div className="test-case-list">
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="sequential" defaultChecked />
+              <input type="radio" name="test-case" value="sequential" checked={testCase === "sequential"} onChange={handleTestCaseChange} />
               <div>
                 <strong>Sequential Access</strong>
                 <p>Access up to 2n blocks, then repeat the sequence twice.</p>
@@ -89,7 +168,7 @@ function Simulation() {
             </label>
 
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="mid-repeat" />
+              <input type="radio" name="test-case" value="mid-repeat" checked={testCase === "mid-repeat"} onChange={handleTestCaseChange} />
               <div>
                 <strong>Mid-Repeat Access</strong>
                 <p>Access the first n blocks, expand to 2n, then repeat and reverse.</p>
@@ -97,7 +176,7 @@ function Simulation() {
             </label>
 
             <label className="test-case-option">
-              <input type="radio" name="test-case" value="random" />
+              <input type="radio" name="test-case" value="random" checked={testCase === "random"} onChange={handleTestCaseChange} />
               <div>
                 <strong>Random Access</strong>
                 <p>Generate 64 accesses within the 0–1023 memory block range.</p>
@@ -114,10 +193,10 @@ function Simulation() {
         </div>
 
         <div className="control-buttons">
-          <button className="secondary-button" disabled>
+          <button className="secondary-button" onClick={handleReset}>
             <RotateCcw size={17} /> Reset
           </button>
-          <button className="primary-button" disabled>
+          <button className="primary-button" onClick={handleRunSimulation}>
             <Play size={17} /> Run Simulation
           </button>
         </div>
@@ -132,3 +211,4 @@ function Simulation() {
 }
 
 export default Simulation;
+export type { SimulationConfig };
