@@ -11,6 +11,8 @@ interface SimulationConfig {
   replacementPolicy: ReplacementPolicy;
   readPolicy: ReadPolicy;
   testCase: TestCase;
+  cacheAccessTime: string;
+  memoryAccessTime: string;
 }
 
 interface SimulationProps {
@@ -63,7 +65,7 @@ function Simulation({ onSubmit }: SimulationProps) {
   }
 
   function handleRunSimulation() {
-    const config = { blockSize, numBlocks, replacementPolicy, readPolicy,  testCase, };
+    const config = { blockSize, numBlocks, replacementPolicy, readPolicy,  testCase, cacheAccessTime, memoryAccessTime };
     onSubmit(config);
   }
 
