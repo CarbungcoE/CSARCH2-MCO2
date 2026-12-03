@@ -36,3 +36,19 @@ When a cache miss occurs, the requested block is retrieved from main memory and 
 When a cache miss occurs, the requested data can be transferred to the processor before the cache line operation is completed. The remaining data is still loaded into the cache.
 
 Both policies perform cache line fills. Their primary difference is the timing of the data transfer to the processor.
+
+## 3. Test Case Analysis
+
+The simulation uses three different memory access patterns to evaluate cache performance. Each test case generates a sequence of memory block requests that is processed using both LRU and MRU.
+
+**Note** : `n` represents the number of cache blocks. When `n = 4`, the cache contains four blocks.
+
+### 3.1 Sequential Access
+### 3.2 Mid-Repeat Access
+### 3.3 Random Access
+
+
+## 4. Comparison of LRU and MRU
+## 5. Results and Performance Analysis
+## 6. Conclusion
+
