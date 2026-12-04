@@ -31,6 +31,7 @@ function Simulation({ onSubmit }: SimulationProps) {
   // Memory timing inputs 
   const [cacheAccessTime, setCacheAccessTime] = useState<string>("");
   const [memoryAccessTime, setMemoryAccessTime] = useState<string>("");
+  const [error, setError] = useState<string>("");
 
   function handleBlockSizeChange(e: React.ChangeEvent<HTMLSelectElement>) {
     setBlockSize(Number(e.target.value));
@@ -62,11 +63,22 @@ function Simulation({ onSubmit }: SimulationProps) {
     setTestCase("sequential");
     setCacheAccessTime("");
     setMemoryAccessTime("");
+    setError("");
   }
 
   function handleRunSimulation() {
-    const config = { blockSize, numBlocks, replacementPolicy, readPolicy,  testCase, cacheAccessTime, memoryAccessTime };
-    onSubmit(config);
+    if (readPolicy === "") {
+      setError("Please select a read policy.");
+      return;
+    }
+
+    try {
+      setError("");
+      const config = { blockSize, numBlocks, replacementPolicy, readPolicy, testCase, cacheAccessTime, memoryAccessTime };
+      onSubmit(config);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to run simulation.");
+    }
   }
 
   return (
@@ -221,13 +233,19 @@ function Simulation({ onSubmit }: SimulationProps) {
         <div>
           <h2>Simulation Controls</h2>
           <p>Start or reset the simulation.</p>
+          {error && <p style={{ color: "#dc2626", marginTop: "6px", fontSize: "13px" }}>{error}</p>}
         </div>
 
         <div className="control-buttons">
-          <button className="secondary-button" onClick={handleReset}>
+          <button type="button" className="secondary-button" onClick={handleReset}>
             <RotateCcw size={17} /> Reset
           </button>
-          <button className="primary-button" onClick={handleRunSimulation}>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={handleRunSimulation}
+            disabled={readPolicy === ""}
+          >
             <Play size={17} /> Run Simulation
           </button>
         </div>

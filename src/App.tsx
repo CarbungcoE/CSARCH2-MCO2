@@ -1,8 +1,8 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
-import Simulation from "./pages/Simulation";
-import { runSimulation } from "./logic/runSimulation";
+import Simulation, { type SimulationConfig } from "./pages/Simulation";
+import { runSimulation, type SimulationResult } from "./logic/runSimulation";
 import Results from "./pages/Results";
 import "./App.css";
 
@@ -10,6 +10,16 @@ type Page = "simulation" | "results";
 
 function App() {
   const [activePage, setActivePage] = useState<Page>("simulation");
+  const [simulationResult, setSimulationResult] =
+    useState<SimulationResult | null>(null);
+
+  function handleRunSimulation(config: SimulationConfig) {
+    const result = runSimulation(config);
+    if (result) {
+      setSimulationResult(result);
+      setActivePage("results");
+    }
+  }
 
   return (
     <div className="app-layout">
@@ -20,9 +30,9 @@ function App() {
 
         <div className="page-content">
           {activePage === "simulation" ? (
-            <Simulation onSubmit={runSimulation}/>
+            <Simulation onSubmit={handleRunSimulation}/>
           ) : (
-            <Results />
+            <Results result={simulationResult}/>
           )}
         </div>
       </main>

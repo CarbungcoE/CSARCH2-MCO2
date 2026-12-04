@@ -200,39 +200,46 @@ export function runSimulation({
             // CACHE MISS
             misses++;
 
-            // Fetching the requested block requires main memory access
-            accessTime += memoryTime;
-            totalMemoryAccessTime += memoryTime;
-
-            // Only load-through inserts a missed block into the cache
             if (readPolicy === "load-through") {
-
-                // Find the first available physical cache slot
-                let slotIndex = cacheSlots.indexOf(null);
-
-                // If no empty slot exists, evict a block
-                if (slotIndex === -1) {
-                    const blockToEvict = getBlockToEvict(
-                        cache,
-                        replacementPolicy
-                    );
-
-                    if (blockToEvict === undefined)
-                        throw new Error("Unable to find a block to evict.");
-
-                    evictedBlock = blockToEvict.address;
-
-                    // Reuse the evicted block's physical slot
-                    slotIndex = blockToEvict.slotIndex;
-                    cache.delete(blockToEvict.address);
-                }
-
-                // Place the requested block in the selected physical slot
-                cacheSlots[slotIndex] = address;
-
-                // Insert it as the most recently used block
-                cache.set(address, slotIndex);
+                // Load-through: requested word is forwarded directly from main memory
+                // while the block is loaded into the cache
+                accessTime += memoryTime;
+                totalMemoryAccessTime += memoryTime;
+            } else {
+                // Non-load-through: entire block is loaded from main memory into cache,
+                // then the requested word is read from the cache
+                const blockMemoryTime = blockSize * memoryTime;
+                accessTime += blockMemoryTime + cacheTime;
+                totalMemoryAccessTime += blockMemoryTime;
+                totalCacheAccessTime += cacheTime;
             }
+
+            // Insert the missed block into the cache
+            // Find the first available physical cache slot
+            let slotIndex = cacheSlots.indexOf(null);
+
+            // If no empty slot exists, evict a block
+            if (slotIndex === -1) {
+                const blockToEvict = getBlockToEvict(
+                    cache,
+                    replacementPolicy
+                );
+
+                if (blockToEvict === undefined)
+                    throw new Error("Unable to find a block to evict.");
+
+                evictedBlock = blockToEvict.address;
+
+                // Reuse the evicted block's physical slot
+                slotIndex = blockToEvict.slotIndex;
+                cache.delete(blockToEvict.address);
+            }
+
+            // Place the requested block in the selected physical slot
+            cacheSlots[slotIndex] = address;
+
+            // Insert it as the most recently used block
+            cache.set(address, slotIndex);
         }
 
         // Record the physical cache layout and replacement order
