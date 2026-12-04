@@ -44,12 +44,68 @@ The simulation uses three different memory access patterns to evaluate cache per
 **Note** : `n` represents the number of cache blocks. When `n = 4`, the cache contains four blocks.
 
 ### 3.1 Sequential Access
+
+**Access Pattern**
+
+The Sequential Access test case accesses memory blocks from `0` to `2n - 1` and repeats the entire sequence twice.
+
+For example, when `n = 4`:
+
+```text
+0, 1, 2, 3, 4, 5, 6, 7,
+0, 1, 2, 3, 4, 5, 6, 7
+```
+
+This produces 16 total memory accesses and 8 unique memory blocks.
+
 ### 3.2 Mid-Repeat Access
+
+**Access Pattern**
+
+The Mid-Repeat Access test case uses four steps:
+
+1. Access the first `n` memory blocks, from `0` to `n - 1`.
+2. Access the expanded range of `2n` blocks twice.
+3. Access the first `n` blocks again in reverse order.
+4. Access the expanded range of `2n` blocks in reverse order twice.
+
+For `n = 4`, the sequence is:
+
+```text
+Sep 1:
+0, 1, 2, 3
+
+Step 2:
+0, 1, 2, 3, 4, 5, 6, 7
+0, 1, 2, 3, 4, 5, 6, 7
+
+Step 3:
+3, 2, 1, 0
+
+Step 4:
+7, 6, 5, 4, 3, 2, 1, 0
+7, 6, 5, 4, 3, 2, 1, 0
+```
+
+This produces 40 total memory accesses.
+
 ### 3.3 Random Access
 
+The Random Access test case generates 64 randomly selected memory block numbers.
 
-## 4. Comparison of LRU and MRU
-## 5. Results and Performance Analysis
+Each generated block number must be within the range of `0` to `1023`, corresponding to the available main memory blocks.
+
+Example:
+
+```text
+99, 553, 698, 285, 765, 513, 193, 892,
+909, 34, 109, 933, 715, 27, 695, 586,
+...
+```
+
+The generated sequence changes each time the random access test is executed.
+
+## 4. Results and Performance Analysis
 
 The simulation evaluates the performance of the LRU and MRU replacement policies using three test cases. All experiments use the same cache configuration to ensure a fair comparison between the two replacement policies. The cache is configured with **4 cache blocks**, with each block containing **2 words**, resulting in a total cache capacity of **8 words**. The main memory contains **1024 blocks**.
 
@@ -70,7 +126,7 @@ The following table summarizes the configuration used for the experiments:
 
 The following tables summarize the results obtained from each test case using the two supported read policies. Each table compares the performance of LRU and MRU under the same cache configuration.
 
-### 5.1 Non-Load-Through Results
+### 4.1 Non-Load-Through Results
 
 The first table presents the results using the Non-Load-Through read policy, where the cache line is completely filled before the requested data is transferred to the processor.
 
@@ -83,7 +139,7 @@ The first table presents the results using the Non-Load-Through read policy, whe
 | Random | LRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
 | Random | MRU | 1 | 63 | 1.56% | 98.44% | 10.84 ns |
 
-### 5.2 Load-Through Results
+### 4.2 Load-Through Results
 
 The second table presents the results using the Load-Through read policy, where the requested data can be transferred to the processor before the entire cache line fill is completed.
 
@@ -96,7 +152,7 @@ The second table presents the results using the Load-Through read policy, where 
 | Random | LRU | 1 | 63 | 1.56% | 98.44% | 10.84 ns |
 | Random | MRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
 
-### 5.3 Performance Analysis
+### 4.3 Performance Analysis
 
 
 ## 6. Conclusion
