@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   BarChart3,
@@ -11,8 +10,49 @@ import {
   XCircle,
 } from "lucide-react";
 
-function Results() {
+import type { SimulationResult } from "../logic/runSimulation";
+
+interface ResultsProps {
+  result: SimulationResult | null;
+}
+
+function Results({ result }: ResultsProps) {
   const [traceView, setTraceView] = useState<"step" | "final">("step");
+
+  if (!result) {
+    return (
+      <div className="results-page">
+        <div className="page-heading">
+          <div>
+            <h1>Simulation Results</h1>
+            <p>Review cache performance and access behavior.</p>
+          </div>
+        </div>
+
+        <section className="panel results-empty">
+          <Database size={28} />
+          <strong>No simulation results available</strong>
+          <p>Run a simulation to display the results.</p>
+        </section>
+      </div>
+    );
+  }
+
+  const {
+    config,
+    totalAccesses,
+    hits,
+    misses,
+    hitRate,
+    missRate,
+    totalCacheAccessTime,
+    totalMemoryAccessTime,
+    totalAccessTime,
+    averageAccessTime,
+    finalCacheState,
+    finalReplacementOrder,
+    history,
+  } = result;
 
   return (
     <div className="results-page">
@@ -22,6 +62,55 @@ function Results() {
           <p>Review cache performance and access behavior.</p>
         </div>
       </div>
+
+      {/* Simulation Configuration */}
+      <section className="panel">
+        <div className="panel-heading">
+          <div className="panel-icon">
+            <Cpu size={20} />
+          </div>
+          <div>
+            <h2>Simulation Configuration</h2>
+            <p>Settings used for this simulation.</p>
+          </div>
+        </div>
+
+        <div className="results-stats">
+          <div className="stat-card">
+            <span>Replacement Policy</span>
+            <strong>{config.replacementPolicy}</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Read Policy</span>
+            <strong>
+              {config.readPolicy === "load-through"
+                ? "Load-Through"
+                : "Non-Load-Through"}
+            </strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Test Case</span>
+            <strong>{config.testCase}</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Cache Capacity</span>
+            <strong>{config.numBlocks} blocks</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Block Size</span>
+            <strong>{config.blockSize} words</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Main Memory</span>
+            <strong>1024 blocks</strong>
+          </div>
+        </div>
+      </section>
 
       {/* Simulation Overview */}
       <section className="panel results-overview">
@@ -43,7 +132,7 @@ function Results() {
               </div>
               <span>Total Accesses</span>
             </div>
-            <strong>—</strong>
+            <strong>{totalAccesses}</strong>
           </div>
 
           <div className="stat-card">
@@ -53,7 +142,7 @@ function Results() {
               </div>
               <span>Cache Hits</span>
             </div>
-            <strong>—</strong>
+            <strong>{hits}</strong>
           </div>
 
           <div className="stat-card">
@@ -63,7 +152,7 @@ function Results() {
               </div>
               <span>Cache Misses</span>
             </div>
-            <strong>—</strong>
+            <strong>{misses}</strong>
           </div>
 
           <div className="stat-card">
@@ -73,7 +162,52 @@ function Results() {
               </div>
               <span>Hit Rate</span>
             </div>
-            <strong>—</strong>
+            <strong>{hitRate.toFixed(2)}%</strong>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-heading">
+              <div className="stat-icon">
+                <Activity size={20} />
+              </div>
+              <span>Miss Rate</span>
+            </div>
+            <strong>{missRate.toFixed(2)}%</strong>
+          </div>
+        </div>
+      </section>
+
+      {/* Timing Results */}
+      <section className="panel">
+        <div className="panel-heading">
+          <div className="panel-icon">
+            <Activity size={20} />
+          </div>
+          <div>
+            <h2>Access Timing</h2>
+            <p>Timing measurements from the simulation.</p>
+          </div>
+        </div>
+
+        <div className="results-stats">
+          <div className="stat-card">
+            <span>Total Cache Access Time</span>
+            <strong>{totalCacheAccessTime.toFixed(2)} ns</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Total Memory Access Time</span>
+            <strong>{totalMemoryAccessTime.toFixed(2)} ns</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Total Access Time</span>
+            <strong>{totalAccessTime.toFixed(2)} ns</strong>
+          </div>
+
+          <div className="stat-card">
+            <span>Average Memory Access Time</span>
+            <strong>{averageAccessTime.toFixed(2)} ns</strong>
           </div>
         </div>
       </section>
@@ -86,15 +220,27 @@ function Results() {
           </div>
           <div>
             <h2>Cache Snapshot</h2>
-            <p>Current contents of the cache after the simulation.</p>
+            <p>Final contents of the cache after the simulation.</p>
           </div>
         </div>
 
-        <div className="results-empty">
-          <Database size={28} />
-          <strong>No cache data available</strong>
-          <p>Run a simulation to display the cache contents.</p>
+        <div className="results-stats">
+          {finalCacheState.map((address, index) => (
+            <div className="stat-card" key={index}>
+              <span>Cache Slot {index}</span>
+              <strong>
+                {address === null ? "Empty" : `Block ${address}`}
+              </strong>
+            </div>
+          ))}
         </div>
+
+        <p>
+          <strong>Replacement Order (LRU → MRU): </strong>
+          {finalReplacementOrder.length > 0
+            ? finalReplacementOrder.join(" → ")
+            : "Empty"}
+        </p>
       </section>
 
       {/* Access Trace and Simulation Log */}
@@ -128,15 +274,46 @@ function Results() {
             </div>
           </div>
 
-          <div className="results-empty trace-empty">
-            <Play size={28} />
-            <strong>
-              {traceView === "step"
-                ? "Access Trace Visualization"
-                : "Final Cache Snapshot"}
-            </strong>
-            <p>Run a simulation to view the cache behavior.</p>
-          </div>
+          {traceView === "step" ? (
+            <div className="access-trace-list">
+              {history.map((step) => (
+                <div className="stat-card" key={step.step}>
+                  <div className="stat-heading">
+                    <span>Access {step.step}</span>
+                    <strong>
+                      {step.hit ? "HIT" : "MISS"}
+                    </strong>
+                  </div>
+
+                  <p>Memory Block: {step.address}</p>
+
+                  <p>
+                    Cache:{" "}
+                    {step.cacheState
+                      .map((block) =>
+                        block === null ? "Empty" : block
+                      )
+                      .join(" | ")}
+                  </p>
+
+                  {step.evictedBlock !== null && (
+                    <p>Evicted Block: {step.evictedBlock}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="results-stats">
+              {finalCacheState.map((address, index) => (
+                <div className="stat-card" key={index}>
+                  <span>Cache Slot {index}</span>
+                  <strong>
+                    {address === null ? "Empty" : `Block ${address}`}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="panel simulation-log">
@@ -162,11 +339,20 @@ function Results() {
               </thead>
 
               <tbody>
-                <tr>
-                  <td colSpan={4} className="empty-log">
-                    No simulation records available.
-                  </td>
-                </tr>
+                {history.map((step) => (
+                  <tr key={step.step}>
+                    <td>{step.step}</td>
+                    <td>{step.address}</td>
+                    <td>{step.hit ? "HIT" : "MISS"}</td>
+                    <td>
+                      {step.hit
+                        ? "Cache access"
+                        : step.evictedBlock !== null
+                          ? `Evicted ${step.evictedBlock}, loaded ${step.address}`
+                          : `Loaded ${step.address}`}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
