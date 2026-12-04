@@ -50,5 +50,54 @@ The simulation uses three different memory access patterns to evaluate cache per
 
 ## 4. Comparison of LRU and MRU
 ## 5. Results and Performance Analysis
+
+The simulation evaluates the performance of the LRU and MRU replacement policies using three test cases. All experiments use the same cache configuration to ensure a fair comparison between the two replacement policies. The cache is configured with **4 cache blocks**, with each block containing **2 words**, resulting in a total cache capacity of **8 words**. The main memory contains **1024 blocks**.
+
+The cache access time is set to **1 ns**, while the main memory access time is set to **10 ns**. The simulation uses the **Non-Load-Through** read policy, where the requested cache line is completely filled before the requested data is transferred to the processor.
+
+The following table summarizes the configuration used for the experiments:
+
+| Parameter | Value |
+|---|---|
+| Cache Organization | Fully Associative |
+| Number of Cache Blocks | 4 blocks |
+| Block Size | 2 words per block |
+| Main Memory Size | 1024 blocks |
+| Cache Access Time | 1 ns |
+| Main Memory Access Time | 10 ns |
+| Read Policy | Non-Load-Through and Load Through |
+| Replacement Policies | LRU and MRU |
+
+The following tables summarize the results obtained from each test case using the two supported read policies. Each table compares the performance of LRU and MRU under the same cache configuration.
+
+### 5.1 Non-Load-Through Results
+
+The first table presents the results using the Non-Load-Through read policy, where the cache line is completely filled before the requested data is transferred to the processor.
+
+| Test Case | Policy | Hits | Misses | Hit Rate | Miss Rate | AMAT |
+|---|---|---:|---:|---:|---:|---:|
+| Sequential | LRU | 0 | 16 | 0.00% | 100.00% | 11.00 ns |
+| Sequential | MRU | 4 | 12 | 25.00% | 75.00% | 8.50 ns |
+| Mid-Repeat | LRU | 4 | 36 | 10.00% | 90.00% | 10.00 ns |
+| Mid-Repeat | MRU | 17 | 23 | 42.50% | 57.50% | 6.75 ns |
+| Random | LRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
+| Random | MRU | 1 | 63 | 1.56% | 98.44% | 10.84 ns |
+
+### 5.2 Load-Through Results
+
+The second table presents the results using the Load-Through read policy, where the requested data can be transferred to the processor before the entire cache line fill is completed.
+
+| Test Case | Policy | Hits | Misses | Hit Rate | Miss Rate | AMAT |
+|---|---|---:|---:|---:|---:|---:|
+| Sequential | LRU | 0 | 16 | 0.00% | 100.00% | 11.00 ns |
+| Sequential | MRU | 4 | 12 | 25.00% | 75.00% | 8.50 ns |
+| Mid-Repeat | LRU | 4 | 36 | 10.00% | 90.00% | 10.00 ns |
+| Mid-Repeat | MRU | 17 | 23 | 42.50% | 57.50% | 6.75 ns |
+| Random | LRU | 1 | 63 | 1.56% | 98.44% | 10.84 ns |
+| Random | MRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
+
+### 5.3 Performance Analysis
+
+
 ## 6. Conclusion
 
