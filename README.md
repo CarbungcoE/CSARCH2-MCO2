@@ -153,7 +153,14 @@ The second table presents the results using the Load-Through read policy, where 
 | Random | MRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
 
 ### 4.3 Performance Analysis
+The MRU policy generally achieved better hit rates and lower AMAT than LRU for the Sequential and Mid-Repeat test cases. In the Sequential test, MRU achieved a 25.00% hit rate compared to 0.00% for LRU. Similarly, in the Mid-Repeat test, MRU achieved a 42.50% hit rate, outperforming LRU's 10.00%. These results indicate that MRU performed better for these particular access patterns because it retained blocks that were accessed again later.
+For the Random test case, both replacement policies performed poorly, with hit rates close to zero. This suggests that random and unpredictable memory access patterns make it more difficult for the cache replacement policies to retain blocks that will or might be accessed again.
 
+Load-Through consistently produced lower AMAT values than Non-Load-Through. For example, in the Sequential test using LRU, AMAT decreased from 22.00 ns to 11.00 ns. Similarly, the Mid-Repeat test using MRU decreased from 13.07 ns to 6.75 ns.
+This improvement occurs because Load-Through allows the requested data to be transferred to the processor before the entire cache line has finished loading. In contrast, Non-Load-Through requires the complete cache line to be filled before transferring the requested data. Therefore, Load-Through reduces the processor's waiting time during cache misses.
 
-## 6. Conclusion
+Among the results shown in the table, MRU combined with Load-Through achieved the lowest AMAT of 6.75 ns in the Mid-Repeat test case. This combination also achieved the highest reported hit rate of 42.50%. On the other hand, the Random test cases demonstrated the lowest cache hit rates, showing the difficulty of handling random memory access patterns.
+Overall, the results suggest that MRU is more effective for the tested Sequential and Mid-Repeat access patterns, while Load-Through improves access speed by allowing earlier data transfer to the processor before the cache line operation finishes. The effectiveness of each policy depends on the memory access pattern and the timing behavior of the read policy.
 
+## 5. Conclusion
+In conclusion, the simulation project of Machine 6 demonstrated that cache performance is affected by the replacement policy, read policy, and memory access pattern. MRU generally achieved better hit rates than LRU in the Sequential and Mid-Repeat test cases. Load-Through consistently produced lower AMAT because it allows requested data to reach the processor before the entire cache line operation is finished or loaded. On the other hand, Random access patterns resulted in the lowest hit rates due to their unpredictable nature. Overall, combining an appropriate replacement policy with Load-Through can improve cache performance and reduce memory access time.
