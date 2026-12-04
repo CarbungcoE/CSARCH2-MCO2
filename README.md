@@ -132,12 +132,12 @@ The first table presents the results using the Non-Load-Through read policy, whe
 
 | Test Case | Policy | Hits | Misses | Hit Rate | Miss Rate | AMAT |
 |---|---|---:|---:|---:|---:|---:|
-| Sequential | LRU | 0 | 16 | 0.00% | 100.00% | 11.00 ns |
-| Sequential | MRU | 4 | 12 | 25.00% | 75.00% | 8.50 ns |
-| Mid-Repeat | LRU | 4 | 36 | 10.00% | 90.00% | 10.00 ns |
-| Mid-Repeat | MRU | 17 | 23 | 42.50% | 57.50% | 6.75 ns |
-| Random | LRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
-| Random | MRU | 1 | 63 | 1.56% | 98.44% | 10.84 ns |
+| Sequential | LRU | 0 | 16 | 0.00% | 100.00% | 22.00 ns |
+| Sequential | MRU | 4 | 12 | 25.00% | 75.00% | 16.75 ns |
+| Mid-Repeat | LRU | 4 | 36 | 10.00% | 90.00% | 19.90 ns |
+| Mid-Repeat | MRU | 17 | 23 | 42.50% | 57.50% | 13.07 ns |
+| Random | LRU | 0 | 64 | 0.00% | 100.00% | 22.00 ns |
+| Random | MRU | 1 | 63 | 1.56% | 98.44% | 21.67 ns |
 
 ### 4.2 Load-Through Results
 
@@ -149,7 +149,7 @@ The second table presents the results using the Load-Through read policy, where 
 | Sequential | MRU | 4 | 12 | 25.00% | 75.00% | 8.50 ns |
 | Mid-Repeat | LRU | 4 | 36 | 10.00% | 90.00% | 10.00 ns |
 | Mid-Repeat | MRU | 17 | 23 | 42.50% | 57.50% | 6.75 ns |
-| Random | LRU | 1 | 63 | 1.56% | 98.44% | 10.84 ns |
+| Random | LRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
 | Random | MRU | 0 | 64 | 0.00% | 100.00% | 11.00 ns |
 
 ### 4.3 Performance Analysis
