@@ -1,24 +1,22 @@
 
 import type { SimulationConfig } from "../pages/Simulation";
+
 import {
-    generateSequentialAccesses, // 2n -> 0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7
-    generateMidRepeatAccesses,  //       0 1 2 3,0 1 2 3 4 5 6 7,3 2 1 0, 7 6 5 4 3 2 1 0
-    generateRandomAccesses      //       random
+    generateSequentialAccesses,
+    generateMidRepeatAccesses,
+    generateRandomAccesses,
 } from "./testCases";
 
-// FOR STEP-BY-STEP, access it using "history" var
 interface SimulationStep {
     step: number;
     address: number;
     hit: boolean;
     evictedBlock: number | null;
     accessTime: number;
-
-    cacheState: (number | null)[]; // Physical cache slots
-    replacementOrder: number[];   // Ordered from LRU to MRU
+    cacheState: (number | null)[];
+    replacementOrder: number[];
 }
 
-// Identifies the block to evict and its physical cache slot.
 interface EvictionCandidate {
     address: number;
     slotIndex: number;
@@ -35,7 +33,7 @@ export interface SimulationResult {
         memoryAccessTime: number;
     };
 
-    accesses: number[]; // result of the generate access sequence, can remove
+    accesses: number[];
     totalAccesses: number;
     hits: number;
     misses: number;
@@ -48,76 +46,84 @@ export interface SimulationResult {
     averageAccessTime: number;
 
     finalCacheState: (number | null)[];
-    finalReplacementOrder: number[]; // <== for the STEP-BY-STEP!!!
+    finalReplacementOrder: number[];
 
     history: SimulationStep[];
 }
 
-// Returns the generated memory access sequence
+// Generate the access sequence based on the selected test case.
 function generateAccessSequence(
     testCase: SimulationConfig["testCase"],
-    n: number
+    numBlocks: number
 ): number[] {
     switch (testCase) {
         case "sequential":
-            return generateSequentialAccesses(n);
+            return generateSequentialAccesses(numBlocks);
 
         case "mid-repeat":
-            return generateMidRepeatAccesses(n);
+            return generateMidRepeatAccesses(numBlocks);
 
         case "random":
             return generateRandomAccesses();
+
+        default:
+            throw new Error("Invalid test case.");
     }
 }
 
-// Converts the input string to a number. Default if empty.
-function parseAccessTime(value: string, defaultValue: number): number {
-    if (value.trim() === "") return defaultValue;
+// Convert timing input into a valid number.
+function parseAccessTime(
+    value: string,
+    defaultValue: number
+): number {
+    if (value.trim() === "") {
+        return defaultValue;
+    }
 
     const parsedValue = Number(value);
 
-    if (!Number.isFinite(parsedValue) || parsedValue < 0)
-        throw new RangeError("Access time must be a non-negative number.");
+    if (!Number.isFinite(parsedValue) || parsedValue < 0) {
+        throw new Error("Access times must be valid non-negative numbers.");
+    }
 
     return parsedValue;
 }
 
-// Returns the block and physical slot to evict
+// Select which cache block should be evicted.
 function getBlockToEvict(
     cache: Map<number, number>,
     replacementPolicy: SimulationConfig["replacementPolicy"]
 ): EvictionCandidate | undefined {
+    const entries = Array.from(cache.entries());
 
-    if (replacementPolicy === "LRU") {
-        // Get least recently used block (first Map entry)
-        const oldestEntry = cache.entries().next();
-
-        if (!oldestEntry.done) {
-            return {
-                address: oldestEntry.value[0],
-                slotIndex: oldestEntry.value[1]
-            };
-        }
+    if (entries.length === 0) {
         return undefined;
     }
 
-    // Get most recently used block (last Map entry)
-    let mostRecentEntry: EvictionCandidate | undefined;
+    let selectedEntry: [number, number];
 
-    for (const [address, slotIndex] of cache) {
-        mostRecentEntry = {
-            address,
-            slotIndex
-        };
+    if (replacementPolicy === "LRU") {
+        // The first entry is the least recently used.
+        selectedEntry = entries[0];
+    } else {
+        // The last entry is the most recently used.
+        selectedEntry = entries[entries.length - 1];
     }
-    return mostRecentEntry;
+
+    return {
+        address: selectedEntry[0],
+        slotIndex: selectedEntry[1],
+    };
 }
 
-// Returns the current replacement order from LRU to MRU
-function getReplacementOrder(cache: Map<number, number>): number[] {
+// Get the current replacement order.
+function getReplacementOrder(
+    cache: Map<number, number>
+): number[] {
     return Array.from(cache.keys());
 }
 
+// Main cache simulation function.
 export function runSimulation({
     blockSize,
     numBlocks,
@@ -125,37 +131,46 @@ export function runSimulation({
     readPolicy,
     testCase,
     cacheAccessTime,
-    memoryAccessTime
+    memoryAccessTime,
 }: SimulationConfig): SimulationResult | undefined {
 
-    // Return if the user hasn't selected a read policy
-    if (readPolicy === "") return;
+    // A read policy must be selected before running.
+    if (readPolicy === "") {
+        return undefined;
+    }
 
-    // Validate the cache configuration
-    if (!Number.isInteger(blockSize) || blockSize <= 0)
-        throw new RangeError("Block size must be a positive integer.");
+    if (
+        !Number.isInteger(blockSize) ||
+        blockSize <= 0 ||
+        !Number.isInteger(numBlocks) ||
+        numBlocks <= 0
+    ) {
+        throw new Error("Block size and cache blocks must be positive integers.");
+    }
 
-    if (!Number.isInteger(numBlocks) || numBlocks <= 0)
-        throw new RangeError("Number of cache blocks must be a positive integer.");
-
-    // Use default access times if the inputs are empty
+    // Default timing values:
+    // Cache access = 1 ns
+    // Main memory access = 10 ns
     const cacheTime = parseAccessTime(cacheAccessTime, 1);
     const memoryTime = parseAccessTime(memoryAccessTime, 10);
 
+    // Main memory contains 1024 blocks.
     const memorySize = 1024;
-    const n = numBlocks; 
 
-    const accesses = generateAccessSequence(testCase, n);
+    // Generate the memory access sequence.
+    const accesses = generateAccessSequence(testCase, numBlocks);
 
     // Physical cache slots.
-    // Every position starts empty.
-    const cacheSlots: (number | null)[] = Array(numBlocks).fill(null);
+    const cacheSlots: (number | null)[] =
+        Array(numBlocks).fill(null);
 
     // Map stores:
-    // Key   = memory block address
-    // Value = physical cache slot index
+    // Key = memory block address
+    // Value = physical cache slot
     //
-    // Map insertion order represents LRU (first) to MRU (last)
+    // Map insertion order:
+    // First = LRU
+    // Last = MRU
     const cache = new Map<number, number>();
 
     let hits = 0;
@@ -166,17 +181,18 @@ export function runSimulation({
 
     const history: SimulationStep[] = [];
 
-    // Process every memory access
+    // Process every memory access.
     for (let i = 0; i < accesses.length; i++) {
         const address = accesses[i];
 
-        if (address < 0 || address >= memorySize)
-            throw new RangeError(`Memory block ${address} is outside the valid range 0-${memorySize - 1}.`);
+        if (address < 0 || address >= memorySize) {
+            throw new Error(`Invalid memory block address: ${address}`);
+        }
 
         let hit = false;
         let evictedBlock: number | null = null;
 
-        // Every access requires a cache lookup
+        // Every access first checks the cache.
         let accessTime = cacheTime;
         totalCacheAccessTime += cacheTime;
 
@@ -185,14 +201,9 @@ export function runSimulation({
             hit = true;
             hits++;
 
-            // Get the block's existing physical slot
-            const slotIndex = cache.get(address);
+            // Move the accessed block to the MRU position.
+            const slotIndex = cache.get(address)!;
 
-            if (slotIndex === undefined)
-                throw new Error("Cached block has no assigned slot.");
-
-            // Move the accessed block to the MRU position
-            // Its physical cache slot does not change
             cache.delete(address);
             cache.set(address, slotIndex);
 
@@ -200,42 +211,41 @@ export function runSimulation({
             // CACHE MISS
             misses++;
 
-            // Fetching the requested block requires main memory access
+            // Access main memory.
             accessTime += memoryTime;
             totalMemoryAccessTime += memoryTime;
 
-            // Only load-through inserts a missed block into the cache
-            if (readPolicy === "load-through") {
+            // Both read policies fill the cache after a miss.
 
-                // Find the first available physical cache slot
-                let slotIndex = cacheSlots.indexOf(null);
+            // Find an empty cache slot.
+            let slotIndex = cacheSlots.indexOf(null);
 
-                // If no empty slot exists, evict a block
-                if (slotIndex === -1) {
-                    const blockToEvict = getBlockToEvict(
-                        cache,
-                        replacementPolicy
-                    );
+            // If the cache is full, evict a block.
+            if (slotIndex === -1) {
+                const blockToEvict = getBlockToEvict(
+                    cache,
+                    replacementPolicy
+                );
 
-                    if (blockToEvict === undefined)
-                        throw new Error("Unable to find a block to evict.");
-
-                    evictedBlock = blockToEvict.address;
-
-                    // Reuse the evicted block's physical slot
-                    slotIndex = blockToEvict.slotIndex;
-                    cache.delete(blockToEvict.address);
+                if (!blockToEvict) {
+                    throw new Error("Unable to find a block to evict.");
                 }
 
-                // Place the requested block in the selected physical slot
-                cacheSlots[slotIndex] = address;
+                evictedBlock = blockToEvict.address;
+                slotIndex = blockToEvict.slotIndex;
 
-                // Insert it as the most recently used block
-                cache.set(address, slotIndex);
+                // Remove the evicted block.
+                cache.delete(blockToEvict.address);
             }
+
+            // Load the requested block into the cache.
+            cacheSlots[slotIndex] = address;
+
+            // Newly loaded block becomes the MRU block.
+            cache.set(address, slotIndex);
         }
 
-        // Record the physical cache layout and replacement order
+        // Record the state after each memory access.
         history.push({
             step: i + 1,
             address,
@@ -243,26 +253,32 @@ export function runSimulation({
             evictedBlock,
             accessTime,
             cacheState: [...cacheSlots],
-            replacementOrder: getReplacementOrder(cache)
+            replacementOrder: getReplacementOrder(cache),
         });
     }
 
+    // Calculate simulation metrics.
     const totalAccesses = accesses.length;
 
-    const totalAccessTime = totalCacheAccessTime + totalMemoryAccessTime;
+    const hitRate =
+        totalAccesses > 0
+            ? (hits / totalAccesses) * 100
+            : 0;
 
-    const hitRate = totalAccesses > 0
-        ? (hits / totalAccesses) * 100
-        : 0;
+    const missRate =
+        totalAccesses > 0
+            ? (misses / totalAccesses) * 100
+            : 0;
 
-    const missRate = totalAccesses > 0
-        ? (misses / totalAccesses) * 100
-        : 0;
+    const totalAccessTime =
+        totalCacheAccessTime + totalMemoryAccessTime;
 
-    const averageAccessTime = totalAccesses > 0
-        ? totalAccessTime / totalAccesses
-        : 0;
+    const averageAccessTime =
+        totalAccesses > 0
+            ? totalAccessTime / totalAccesses
+            : 0;
 
+    // Return all simulation results.
     return {
         config: {
             blockSize,
@@ -271,7 +287,7 @@ export function runSimulation({
             readPolicy,
             testCase,
             cacheAccessTime: cacheTime,
-            memoryAccessTime: memoryTime
+            memoryAccessTime: memoryTime,
         },
 
         accesses,
@@ -289,6 +305,6 @@ export function runSimulation({
         finalCacheState: [...cacheSlots],
         finalReplacementOrder: getReplacementOrder(cache),
 
-        history
+        history,
     };
 }
