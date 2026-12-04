@@ -37,7 +37,7 @@ When a cache miss occurs, the requested data can be transferred to the processor
 
 Both policies perform cache line fills. Their primary difference is the timing of the data transfer to the processor.
 
-## 3. Test Case Analysis
+## 3. Test Case Overview
 
 The simulation uses three different memory access patterns to evaluate cache performance. Each test case generates a sequence of memory block requests that is processed using both LRU and MRU.
 
